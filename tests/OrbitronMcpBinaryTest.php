@@ -31,6 +31,8 @@ final class OrbitronMcpBinaryTest extends TestCase
 
     private const string AUTOLOAD = __DIR__ . '/../vendor/autoload.php';
 
+    private const string FRAMEWORK_BINARY = __DIR__ . '/../vendor/kinetis/framework/bin/kinetis';
+
     /** A server that never reached EOF would otherwise hang the suite outright. */
     private const int TIMEOUT_SECONDS = 30;
 
@@ -92,6 +94,7 @@ final class OrbitronMcpBinaryTest extends TestCase
                 OrbitronMcpApplication::SEARCH_TOOL,
                 OrbitronMcpApplication::TREE_SEARCH_TOOL,
                 OrbitronMcpApplication::LIST_TOOL,
+                OrbitronMcpApplication::APP_INSPECT_TOOL,
                 DocsApplication::READ_TOOL,
                 DocsApplication::SEARCH_TOOL,
             ],
@@ -160,6 +163,53 @@ final class OrbitronMcpBinaryTest extends TestCase
         self::assertTrue($read['hasMore']);
         self::assertStringContainsString('kinetis/framework', $read['content']);
         self::assertStringStartsWith('{', $read['content']);
+    }
+
+    /**
+     * The real `app:inspect` of the fixture project, through the real
+     * binary and the project's own `vendor/bin/kinetis`: a route the
+     * project declares is reported from its source, and the run publishes
+     * no compiled cache.
+     *
+     * @throws JsonException
+     */
+    public function test_a_real_app_inspect_reports_the_projects_own_route_and_writes_no_cache(): void
+    {
+        $this->writeKinetisProxy();
+        $namespace = $this->project->production . 'Http';
+        file_put_contents($this->project->path('src/Http/PingController.php'), <<<PHP
+            <?php
+
+            declare(strict_types=1);
+
+            namespace {$namespace};
+
+            use Kinetis\Http\Attributes\Get;
+
+            final class PingController
+            {
+                #[Get('/ping')]
+                public function ping(): string
+                {
+                    return 'pong';
+                }
+            }
+            PHP);
+
+        $frames = $this->session([
+            '{"jsonrpc":"2.0","id":0,"method":"tools/call","params":{"name":"'
+            . OrbitronMcpApplication::APP_INSPECT_TOOL . '"}}',
+        ]);
+
+        self::assertFalse($frames[0]['result']['isError']);
+
+        $document = $this->document($frames[0]);
+        $routes = array_column($document['routes'], 'controller', 'path');
+
+        self::assertSame(1, $document['formatVersion']);
+        self::assertSame($namespace . '\\PingController::ping', $routes['/ping'] ?? null);
+        self::assertContains('app:inspect', array_column($document['commands'], 'name'));
+        self::assertFileDoesNotExist($this->project->path('.kinetis-cache/compiled.php'));
     }
 
     /**
@@ -532,6 +582,28 @@ final class OrbitronMcpBinaryTest extends TestCase
             'root' => InstalledVersions::getRootPackage(),
             'versions' => $versions,
         ], true) . ';');
+    }
+
+    /**
+     * The project's own `vendor/bin/kinetis` and the autoloader it hands
+     * the framework binary: this suite's, plus the fixture's PSR-4 root,
+     * which is what Composer's generated autoloader adds for a project.
+     */
+    private function writeKinetisProxy(): void
+    {
+        file_put_contents($this->project->path('vendor/autoload.php'), sprintf(
+            "<?php\n\n\$loader = require %s;\n\$loader->addPsr4(%s, %s);\n\nreturn \$loader;\n",
+            var_export((string) realpath(self::AUTOLOAD), true),
+            var_export($this->project->production, true),
+            var_export($this->project->path('src/'), true),
+        ));
+
+        file_put_contents($this->project->path('vendor/bin/kinetis'), sprintf(
+            "<?php\n\n\$GLOBALS['_composer_bin_dir'] = __DIR__;\n"
+            . "\$GLOBALS['_composer_autoload_path'] = %s;\n\nreturn include %s;\n",
+            var_export($this->project->path('vendor/autoload.php'), true),
+            var_export((string) realpath(self::FRAMEWORK_BINARY), true),
+        ));
     }
 
     /**

@@ -54,6 +54,7 @@ final class OrbitronMcpApplicationTest extends TestCase
         OrbitronMcpApplication::SEARCH_TOOL,
         OrbitronMcpApplication::TREE_SEARCH_TOOL,
         OrbitronMcpApplication::LIST_TOOL,
+        OrbitronMcpApplication::APP_INSPECT_TOOL,
         DocsApplication::READ_TOOL,
         DocsApplication::SEARCH_TOOL,
     ];
@@ -374,6 +375,7 @@ final class OrbitronMcpApplicationTest extends TestCase
             self::TOOLS[5],
             self::TOOLS[6],
             self::TOOLS[7],
+            self::TOOLS[8],
         ];
 
         foreach ($reading as $name) {
@@ -571,7 +573,7 @@ final class OrbitronMcpApplicationTest extends TestCase
     public function test_the_documentation_tools_are_published_as_the_documentation_server_authors_them(): void
     {
         $tools = $this->frames(['{"jsonrpc":"2.0","id":1,"method":"tools/list"}'])[0]['result']['tools'];
-        $published = array_slice($tools, 8);
+        $published = array_slice($tools, 9);
 
         self::assertCount(2, $published);
 

@@ -34,7 +34,9 @@ use SplFileInfo;
  * fetches a documentation page over HTTPS from its own fixed origin
  * under its own bounds. Neither is opened from here, and the import test
  * below is what keeps the set of types this package can reach from
- * growing without a decision.
+ * growing without a decision. The one process Orbitron starts is the
+ * project's own `vendor/bin/kinetis app:inspect`, from one file, with an
+ * environment of `APP_ENV` alone.
  *
  * Writing is narrower still. One file creates files, one file removes
  * one, and the only mode either opens is the exclusive create the
@@ -148,7 +150,7 @@ final class PackageBoundaryTest extends TestCase
         foreach ([
             'network' => ['curl_init', 'curl_exec', 'fsockopen', 'stream_socket_client', 'socket_create', 'file_get_contents'],
             'environment' => ['getenv', 'putenv', 'parse_ini_file'],
-            'process' => ['exec', 'shell_exec', 'passthru', 'system', 'proc_open', 'popen', 'pcntl_fork'],
+            'process' => ['exec', 'shell_exec', 'passthru', 'system', 'popen', 'pcntl_fork'],
             'write' => ['file_put_contents', 'mkdir', 'rename', 'touch', 'copy', 'chmod', 'symlink'],
         ] as $kind => $functions) {
             foreach ($functions as $function) {
@@ -171,6 +173,32 @@ final class PackageBoundaryTest extends TestCase
                 preg_match('/\b' . preg_quote($function, '/') . '\s*\(/', $contents),
                 "{$path} calls {$function}().",
             );
+        }
+    }
+
+    /**
+     * `proc_open()` is the one process call, made once, by the
+     * application-structure tool: an argument list rather than a shell
+     * string, and an environment that names `APP_ENV` and nothing else, so
+     * none of this server's environment reaches the child.
+     */
+    public function test_only_the_app_inspection_starts_a_process_with_app_env_alone(): void
+    {
+        foreach (self::sourceFiles() as $path => $contents) {
+            $starts = preg_match_all('/proc_open\s*\(/', $contents);
+
+            if ($path === 'Mcp/AppInspection.php') {
+                self::assertSame(1, $starts);
+                self::assertStringContainsString(
+                    "[PHP_BINARY, \$this->projectRoot . '/vendor/bin/kinetis', 'app:inspect']",
+                    $contents,
+                );
+                self::assertStringContainsString("['APP_ENV' => 'development'],", $contents);
+
+                continue;
+            }
+
+            self::assertSame(0, $starts, "{$path} starts a process.");
         }
     }
 
@@ -332,6 +360,7 @@ final class PackageBoundaryTest extends TestCase
                 'Kinetis\Orbitron\Documents',
                 'Kinetis\Orbitron\InstalledPackages',
                 'Kinetis\Orbitron\JsonDocument',
+                'Kinetis\Orbitron\Mcp\AppInspection',
                 'Kinetis\Orbitron\PackageSourceReader',
                 'Kinetis\Orbitron\ScaffoldMode',
                 'Kinetis\Runtime\ProjectRoot',

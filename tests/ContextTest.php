@@ -75,7 +75,7 @@ final class ContextTest extends TestCase
         // What the scaffold cannot establish, stated where an agent
         // reads it rather than left to be discovered.
         self::assertStringContainsString(
-            'it cannot tell you in advance whether the project already routes `GET /health`',
+            'The scaffold plan does not consult the application\'s routes, so it does not refuse when the project already routes `GET /health`',
             $limits,
         );
         // Verification is bounded in what it claims, not only in what it
@@ -165,6 +165,7 @@ final class ContextTest extends TestCase
                 'orbitron_search_package_source',
                 'orbitron_search_package_source_tree',
                 'orbitron_list_package_source',
+                'orbitron_app_inspect',
                 DocsApplication::READ_TOOL,
                 DocsApplication::SEARCH_TOOL,
             ],
@@ -218,7 +219,7 @@ final class ContextTest extends TestCase
         self::assertStringContainsString('no recursion', $listTool);
         self::assertStringNotContainsString('cursor', $listTool);
 
-        self::assertStringContainsString('Four tools take no argument', $document['server']);
+        self::assertStringContainsString('Five tools take no argument', $document['server']);
         self::assertStringContainsString('orbitron_read_package_source', $document['server']);
         self::assertStringContainsString('orbitron_search_package_source', $document['server']);
         self::assertStringContainsString('orbitron_search_package_source_tree', $document['server']);

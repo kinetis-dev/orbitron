@@ -25,15 +25,16 @@ use stdClass;
 /**
  * Orbitron's four documents, one installed-source window, one
  * installed-source file search, one installed-source tree search, one
- * installed-source directory listing, and the documentation window and
+ * installed-source directory listing, the application structure the
+ * framework's `app:inspect` reports, and the documentation window and
  * search as MCP tools, and its context
  * document plus the Kinetis documentation as MCP resources, over the
  * shared protocol server. One connection is the whole project-local
  * surface an agent needs: there is no second server to register.
  *
  * Every document tool call reaches {@see Documents}, the same service
- * the CLI commands adapt: no command is invoked, no output is parsed,
- * and no envelope is built twice. Every `kinetis://docs/*` read, and
+ * the CLI commands adapt: no Orbitron command is invoked, no output is
+ * parsed, and no envelope is built twice. Every `kinetis://docs/*` read, and
  * every call to the documentation window or search, reaches the
  * {@see DocsApplication} this object was handed, which owns the fixed
  * catalogue, the bounded fetch, and those tools' descriptions, schemas
@@ -48,7 +49,7 @@ use stdClass;
  * The checkout identity is only ever reported: every read, listing,
  * verification and write goes through the project root. No MCP message
  * can name a checkout, a source body, a URL, an origin, a ref, a
- * template, a command or the inventory path: four tools take no
+ * template, a command or the inventory path: five tools take no
  * argument at all, a resource read and the two documentation
  * tools each select one entry of a fixed catalogue whose URLs are the
  * documentation server's own constants, and the four that take a path
@@ -74,6 +75,8 @@ use stdClass;
  *
  * Orbitron does not boot the Kinetis application here, so nothing about
  * running this server registers a route, a listener or a bootstrap.
+ * `orbitron_app_inspect` runs the framework's discovery in a child
+ * process ({@see AppInspection}), never in this one.
  */
 final readonly class OrbitronMcpApplication implements McpApplication
 {
@@ -88,6 +91,8 @@ final readonly class OrbitronMcpApplication implements McpApplication
     public const string LIST_TOOL = 'orbitron_list_package_source';
 
     public const string TREE_SEARCH_TOOL = 'orbitron_search_package_source_tree';
+
+    public const string APP_INSPECT_TOOL = 'orbitron_app_inspect';
 
     /**
      * The environment variable a containerized launcher sets to the
@@ -109,7 +114,9 @@ final readonly class OrbitronMcpApplication implements McpApplication
         . 'and can scaffold one fixed health endpoint. Read ' . self::CONTEXT_URI . ' first: it states the harness '
         . 'boundary and the workflow. Then call orbitron_inspect for the installed kinetis/* versions, '
         . 'orbitron_verify for whether the project layout is the one Orbitron supports, and orbitron_scaffold_plan '
-        . 'before orbitron_scaffold_apply, which is the only tool that writes. This session reads the checkout its '
+        . 'before orbitron_scaffold_apply, which is the only tool that writes. Call ' . self::APP_INSPECT_TOOL . ' '
+        . 'for this application\'s discovered routes, commands, listeners and middleware instead of inferring them '
+        . 'from its classes. This session reads the checkout its '
         . 'client was launched from. Once those first calls succeed, do not switch to or create another checkout or '
         . 'worktree for application work: a different checkout is a different Orbitron project, so end the '
         . 'session, launch the client from that checkout, and repeat context, inspect and verify before editing. '
@@ -418,6 +425,19 @@ final readonly class OrbitronMcpApplication implements McpApplication
                 ],
                 self::readOnly(),
             ),
+            self::tool(
+                self::APP_INSPECT_TOOL,
+                'Reports this application\'s discovered structure — its routes, commands, event listeners, '
+                . 'attribute-declared middleware and installed packages\' discovery sections — as the JSON '
+                . 'document the framework\'s `kinetis app:inspect` prints, from the source as it is now. Runs '
+                . 'that command as a fresh PHP process in the project root whose environment is APP_ENV=development '
+                . 'alone, for at most '
+                . AppInspection::TIMEOUT_SECONDS . ' seconds and ' . AppInspection::MAX_STDOUT_BYTES . ' bytes '
+                . 'of output. The command runs no application bootstrap, reads no configuration or environment '
+                . 'value and writes nothing. A failure is an error result with a code and the command\'s bounded '
+                . 'stderr.',
+                self::readOnly(),
+            ),
             // Published exactly as kinetis/mcp-docs authors them — name,
             // description, schema and annotations — and every call to
             // either is handed back to that application below. Restating
@@ -502,6 +522,10 @@ final readonly class OrbitronMcpApplication implements McpApplication
         // anything runs rather than silently discarded.
         if (get_object_vars($arguments) !== []) {
             throw JsonRpcException::invalidParams("The \"{$name}\" tool takes no arguments.");
+        }
+
+        if ($name === self::APP_INSPECT_TOOL) {
+            return new AppInspection($this->projectRoot)->run();
         }
 
         // A match evaluates the one arm it selected, so a name no tool
@@ -716,9 +740,10 @@ final readonly class OrbitronMcpApplication implements McpApplication
 
     /**
      * Closed-world because these tools' whole read set is this project's
-     * own Composer metadata and manifest, and the installed source
-     * beneath the roots that metadata names: no network, no database, no
-     * other system to reach. The documentation window and search are the
+     * own Composer metadata and manifest, the installed source beneath
+     * the roots that metadata names, and the application structure the
+     * framework discovers from the project's own source: no network, no
+     * database, no other system to reach. The documentation window and search are the
      * only tools that leave this machine, and kinetis/mcp-docs annotates
      * them open-world itself.
      */

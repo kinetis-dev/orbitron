@@ -66,7 +66,7 @@ final class GeneratedHealthEndpointTest extends TestCase
     }
 
     /**
-     * Orbitron reads no application source, so a `GET /health` already
+     * The scaffold reads no application source, so a `GET /health` already
      * declared elsewhere is invisible to the scaffold and the apply
      * succeeds. Route discovery is what refuses the pair.
      */
