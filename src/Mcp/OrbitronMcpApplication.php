@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kinetis\Orbitron\Mcp;
 
+use Closure;
 use Kinetis\McpDocs\DocsApplication;
 use Kinetis\McpProtocol\Exception\JsonRpcException;
 use Kinetis\McpProtocol\McpApplication;
@@ -95,6 +96,13 @@ final readonly class OrbitronMcpApplication implements McpApplication
      */
     public const string CHECKOUT_ROOT_ENV = 'KINETIS_ORBITRON_CHECKOUT_ROOT';
 
+    /**
+     * Where the composed documentation server keeps fetched pages,
+     * relative to the project root. It sits beside `compiled.php` and
+     * the view caches, which no build or cache path removes wholesale.
+     */
+    public const string DOCS_CACHE_DIRECTORY = '/.kinetis-cache/docs';
+
     private const string DOCS_ENTRY_URI = 'kinetis://docs/agent-workflow';
 
     private const string INSTRUCTIONS = 'Orbitron reports what this project has, serves the Kinetis documentation, '
@@ -114,8 +122,9 @@ final readonly class OrbitronMcpApplication implements McpApplication
         . 'named unknown is unresolved. To locate a named unknown in a known page, call '
         . DocsApplication::SEARCH_TOOL . ' with that URI and the literal term, then read a window around a line '
         . 'it reports. Read a page whole as a resource when the complete page is what you need. '
-        . 'Those pages are published from main and can describe behavior newer than this project has installed, '
-        . 'so the versions orbitron_inspect reports and the installed source stay '
+        . 'Each page is served at the release this project has installed, and each tool result reports that '
+        . '"ref"; a page served from main, with the reason in "warnings", can describe behavior newer than this '
+        . 'project has installed, so the versions orbitron_inspect reports and the installed source stay '
         . 'the authority for anything version-sensitive. A completed composer require or remove is visible to the '
         . 'next call, so nothing has to be restarted or reconnected. Call orbitron_read_package_source to read a '
         . 'window of an installed package\'s own source, which is the authority whenever a page and the installed '
@@ -149,6 +158,20 @@ final readonly class OrbitronMcpApplication implements McpApplication
         private DocsApplication $docs,
         private ?string $checkoutRoot = null,
     ) {}
+
+    /**
+     * The installed version of one package, read from this project's
+     * generated inventory on every call, for the composed documentation
+     * server to pin pages to: a completed Composer change moves the next
+     * page read to the new release without a restart.
+     *
+     * @return Closure(string): ?string
+     */
+    public static function installedVersion(string $projectRoot): Closure
+    {
+        return static fn (string $package): ?string
+            => InstalledPackages::fromProject($projectRoot)->source($package)['version'] ?? null;
+    }
 
     /**
      * One fresh immutable snapshot of this project's installed set, for

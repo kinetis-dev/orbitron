@@ -312,6 +312,7 @@ final class PackageBoundaryTest extends TestCase
 
         self::assertSame(
             [
+                'Closure',
                 'Composer\InstalledVersions',
                 'JsonException',
                 'Kinetis\Console\Attributes\Command',

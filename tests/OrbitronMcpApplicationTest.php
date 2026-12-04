@@ -66,6 +66,10 @@ final class OrbitronMcpApplicationTest extends TestCase
     /** @var list<MockResponse> what the composed documentation server's client answers with, in order */
     private array $responses = [];
 
+    /** Where the fixture's installed kinetis/framework 1.11.2 pins every framework page. */
+    private const string TAG_BASE
+        = 'https://raw.githubusercontent.com/kinetis-dev/kinetis/refs/tags/framework/v1.11.2/docs/';
+
     /** @var list<array{string, string}> the method and URL of every request it made */
     private array $requests = [];
 
@@ -441,8 +445,8 @@ final class OrbitronMcpApplicationTest extends TestCase
 
         $expected = [OrbitronMcpApplication::CONTEXT_URI];
 
-        foreach (DocsCatalogue::pages() as $page) {
-            $expected[] = $page->uri();
+        foreach (self::publishedCatalogue()['pages'] as $page) {
+            $expected[] = 'kinetis://docs/' . substr($page['path'], 0, -3);
         }
 
         self::assertSame($expected, array_column($resources, 'uri'));
@@ -472,9 +476,48 @@ final class OrbitronMcpApplicationTest extends TestCase
         self::assertSame(DocsCatalogue::MIME_TYPE, $contents[0]['mimeType']);
         self::assertSame($page, $contents[0]['text']);
         self::assertSame(
-            [['GET', DocsCatalogue::SOURCE_BASE_URL . 'agent-workflow.md']],
+            [['GET', self::TAG_BASE . 'agent-workflow.md']],
             $this->requests,
         );
+    }
+
+    /**
+     * Pages are kept in the project's own `.kinetis-cache/docs/`, and a
+     * release-tag copy is final: reading the page again makes no request.
+     */
+    public function test_a_documentation_page_is_cached_in_the_project_and_read_once_per_release(): void
+    {
+        $this->responses = [new MockResponse("# Agent Workflow\n")];
+        $read = '{"jsonrpc":"2.0","id":1,"method":"resources/read","params":{"uri":"kinetis://docs/agent-workflow"}}';
+
+        $this->frames([$read]);
+        $contents = $this->frames([$read])[0]['result']['contents'];
+
+        self::assertSame("# Agent Workflow\n", $contents[0]['text']);
+        self::assertSame([['GET', self::TAG_BASE . 'agent-workflow.md']], $this->requests);
+        self::assertNotSame([], glob($this->project->root . OrbitronMcpApplication::DOCS_CACHE_DIRECTORY . '/*.md'));
+    }
+
+    /**
+     * The release a page is pinned to is read from the project's
+     * inventory on every call, so a completed Composer change moves the
+     * next read to the new release without a restart.
+     */
+    public function test_a_composer_change_moves_the_next_documentation_read_to_the_new_release(): void
+    {
+        $this->responses = [new MockResponse("old\n"), new MockResponse("new\n")];
+        $application = new OrbitronMcpApplication($this->project->root, $this->docs());
+        $read = '{"jsonrpc":"2.0","id":1,"method":"resources/read","params":{"uri":"kinetis://docs/agent-workflow"}}';
+
+        self::session($application, [$read]);
+        $this->writeInventory(['kinetis/framework' => ['1.12.0', '/app/vendor/kinetis/framework']] + $this->installed());
+        $frame = json_decode(self::session($application, [$read])[0], true, flags: JSON_THROW_ON_ERROR);
+
+        self::assertSame("new\n", $frame['result']['contents'][0]['text']);
+        self::assertSame([
+            ['GET', self::TAG_BASE . 'agent-workflow.md'],
+            ['GET', 'https://raw.githubusercontent.com/kinetis-dev/kinetis/refs/tags/framework/v1.12.0/docs/agent-workflow.md'],
+        ], $this->requests);
     }
 
     /**
@@ -493,12 +536,11 @@ final class OrbitronMcpApplicationTest extends TestCase
     }
 
     /**
-     * A failed fetch keeps its detail on the server's own diagnostic
-     * stream — the one the binary points at stderr — and answers the
-     * client with a generic error naming only the URI it asked for. The
-     * source URL and the status never reach the frame.
+     * A failed fetch with nothing cached names the URL and the status to
+     * the client, and reports the same on the server's own diagnostic
+     * stream — the one the binary points at stderr.
      */
-    public function test_a_failed_documentation_fetch_is_generic_on_the_wire_and_detailed_on_the_stream(): void
+    public function test_a_failed_documentation_fetch_names_its_reason_on_the_wire_and_the_stream(): void
     {
         $this->responses = [new MockResponse('', ['http_code' => 503])];
 
@@ -509,14 +551,14 @@ final class OrbitronMcpApplicationTest extends TestCase
         $error = json_decode($frame, associative: true, flags: JSON_THROW_ON_ERROR)['error'];
 
         self::assertSame(-32603, $error['code']);
-        self::assertSame('Could not read "kinetis://docs/index".', $error['message']);
-        self::assertStringNotContainsString(DocsCatalogue::SOURCE_BASE_URL, $frame);
-        self::assertStringNotContainsString('expected status 200', $frame);
+        self::assertStringStartsWith('Could not read "kinetis://docs/index": ', $error['message']);
+        self::assertStringContainsString(self::TAG_BASE . 'index.md', $error['message']);
+        self::assertStringContainsString('answered 503 and no cached copy exists', $error['message']);
 
         $diagnostic = $this->diagnostic();
 
-        self::assertStringContainsString(DocsCatalogue::SOURCE_BASE_URL . 'index.md', $diagnostic);
-        self::assertStringContainsString('expected status 200, got 503', $diagnostic);
+        self::assertStringContainsString(self::TAG_BASE . 'index.md', $diagnostic);
+        self::assertStringContainsString('answered 503 and no cached copy exists', $diagnostic);
     }
 
     /**
@@ -557,12 +599,14 @@ final class OrbitronMcpApplicationTest extends TestCase
         self::assertSame([
             'status' => 'ok',
             'uri' => 'kinetis://docs/appendix',
+            'ref' => 'framework/v1.11.2',
+            'warnings' => [],
             'startLine' => 2,
             'endLine' => 2,
             'hasMore' => true,
             'content' => "second\n",
         ], $document);
-        self::assertSame([['GET', DocsCatalogue::SOURCE_BASE_URL . 'appendix.md']], $this->requests);
+        self::assertSame([['GET', self::TAG_BASE . 'appendix.md']], $this->requests);
     }
 
     /**
@@ -584,6 +628,8 @@ final class OrbitronMcpApplicationTest extends TestCase
         self::assertSame([
             'status' => 'ok',
             'uri' => 'kinetis://docs/appendix',
+            'ref' => 'framework/v1.11.2',
+            'warnings' => [],
             'query' => 'Needle',
             'startLine' => 1,
             'matches' => [
@@ -592,7 +638,7 @@ final class OrbitronMcpApplicationTest extends TestCase
             ],
             'hasMore' => false,
         ], self::document($frame));
-        self::assertSame([['GET', DocsCatalogue::SOURCE_BASE_URL . 'appendix.md']], $this->requests);
+        self::assertSame([['GET', self::TAG_BASE . 'appendix.md']], $this->requests);
 
         $this->responses = [new MockResponse($page)];
         $direct = $this->docs()->callTool(
@@ -1621,12 +1667,38 @@ final class OrbitronMcpApplicationTest extends TestCase
         $responses = $this->responses;
 
         $client = new MockHttpClient(function (string $method, string $url) use (&$responses): MockResponse {
+            // The catalogues answer without being recorded: the Kinetis one
+            // is the monorepo's published file, and Vector has none.
+            if (str_ends_with($url, '/docs/_extra/catalogue.json')) {
+                return str_contains($url, '/kinetis-dev/kinetis/')
+                    ? new MockResponse(json_encode(self::publishedCatalogue(), JSON_THROW_ON_ERROR))
+                    : new MockResponse('', ['http_code' => 404]);
+            }
+
             $this->requests[] = [$method, $url];
 
             return array_shift($responses) ?? new MockResponse('', ['http_code' => 500]);
         });
 
-        return new DocsApplication(new DocsFetcher($client), $this->diagnostics);
+        return new DocsApplication(
+            new DocsFetcher(
+                $this->project->root . OrbitronMcpApplication::DOCS_CACHE_DIRECTORY,
+                $client,
+                OrbitronMcpApplication::installedVersion($this->project->root),
+            ),
+            $this->diagnostics,
+        );
+    }
+
+    /** @return array{version: int, pages: list<array{path: string}>} */
+    private static function publishedCatalogue(): array
+    {
+        /** @var array{version: int, pages: list<array{path: string}>} */
+        return json_decode(
+            (string) file_get_contents(__DIR__ . '/../../../docs/_extra/catalogue.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
     }
 
     /** Everything the composed documentation server wrote to its stream. */

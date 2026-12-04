@@ -7,7 +7,7 @@ namespace Kinetis\Orbitron\Tests;
 use Composer\InstalledVersions;
 use JsonException;
 use Kinetis\McpDocs\DocsApplication;
-use Kinetis\McpDocs\DocsCatalogue;
+use Kinetis\McpDocs\DocsCache;
 use Kinetis\Orbitron\HealthScaffold;
 use Kinetis\Orbitron\Mcp\OrbitronMcpApplication;
 use PHPUnit\Framework\TestCase;
@@ -48,6 +48,7 @@ final class OrbitronMcpBinaryTest extends TestCase
         $this->project = new ScaffoldProject();
         $this->writeBinProxy();
         $this->writeInventory();
+        $this->seedDocsCache();
     }
 
     protected function tearDown(): void
@@ -97,10 +98,12 @@ final class OrbitronMcpBinaryTest extends TestCase
             array_column($frames[1]['result']['tools'], 'name'),
         );
 
+        // The catalogue comes from the project's own documentation cache,
+        // seeded below; the binary has no network to fetch it from.
         $resources = [OrbitronMcpApplication::CONTEXT_URI];
 
-        foreach (DocsCatalogue::pages() as $page) {
-            $resources[] = $page->uri();
+        foreach (self::publishedCatalogue()['pages'] as $page) {
+            $resources[] = 'kinetis://docs/' . substr($page['path'], 0, -3);
         }
 
         self::assertSame($resources, array_column($frames[2]['result']['resources'], 'uri'));
@@ -341,7 +344,11 @@ final class OrbitronMcpBinaryTest extends TestCase
     {
         $source = (string) file_get_contents(self::BINARY);
 
-        self::assertStringContainsString('new DocsApplication(diagnostics: STDERR)', $source);
+        self::assertMatchesRegularExpression(
+            '/new DocsApplication\(\s*new DocsFetcher\(\s*\$projectRoot \. OrbitronMcpApplication::DOCS_CACHE_DIRECTORY,'
+            . '\s*installedVersion: OrbitronMcpApplication::installedVersion\(\$projectRoot\),\s*\),\s*STDERR,\s*\)/',
+            $source,
+        );
         self::assertSame(1, preg_match_all('/\bSTDOUT\b/', $source));
     }
 
@@ -412,6 +419,10 @@ final class OrbitronMcpBinaryTest extends TestCase
     {
         $environment = getenv();
         unset($environment[OrbitronMcpApplication::CHECKOUT_ROOT_ENV]);
+        // Every HTTPS request is refused at once, so a documentation read
+        // can only be answered from the project's cache.
+        $environment['https_proxy'] = 'http://127.0.0.1:9';
+        $environment['HTTPS_PROXY'] = 'http://127.0.0.1:9';
 
         if ($checkoutRoot !== null) {
             $environment[OrbitronMcpApplication::CHECKOUT_ROOT_ENV] = $checkoutRoot;
@@ -442,6 +453,37 @@ final class OrbitronMcpBinaryTest extends TestCase
         fclose($pipes[2]);
 
         return [$stdout, $stderr, proc_close($process)];
+    }
+
+    /**
+     * The catalogues this suite's own install resolves to — main, since
+     * the monorepo installs every Kinetis package as dev-main — written
+     * into the project's documentation cache, where the binary must look.
+     */
+    private function seedDocsCache(): void
+    {
+        $cache = new DocsCache($this->project->root . OrbitronMcpApplication::DOCS_CACHE_DIRECTORY);
+        $raw = 'https://raw.githubusercontent.com/';
+
+        self::assertTrue($cache->write(
+            $raw . 'kinetis-dev/kinetis/refs/heads/main/docs/_extra/catalogue.json',
+            json_encode(self::publishedCatalogue(), JSON_THROW_ON_ERROR),
+        ));
+        self::assertTrue($cache->write(
+            $raw . 'kinetis-dev/vector-dev/refs/heads/main/docs/_extra/catalogue.json',
+            '{"version":1,"pages":[]}',
+        ));
+    }
+
+    /** @return array{version: int, pages: list<array{path: string}>} */
+    private static function publishedCatalogue(): array
+    {
+        /** @var array{version: int, pages: list<array{path: string}>} */
+        return json_decode(
+            (string) file_get_contents(__DIR__ . '/../../../docs/_extra/catalogue.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
     }
 
     /**

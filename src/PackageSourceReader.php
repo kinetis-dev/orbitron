@@ -9,8 +9,9 @@ namespace Kinetis\Orbitron;
  * tree, or one directory listing, of one real installed, non-root
  * Composer package, as the JSON document the MCP tools return.
  *
- * The documentation pages Orbitron serves are published from main and
- * can describe behavior newer than a project has installed. This reader
+ * The documentation pages Orbitron serves fall back to main when the
+ * installed release does not carry them, and can then describe behavior
+ * newer than a project has installed. This reader
  * is the authority for what the project actually runs: the source on
  * disk, at the version {@see InstalledPackages} reports, read live on
  * every call. That authority is why the set is not narrowed to
