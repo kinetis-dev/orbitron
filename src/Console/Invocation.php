@@ -21,7 +21,7 @@ final class Invocation
     private const string FORMAT = 'format';
     private const string APPLY = 'apply';
 
-    // Never instantiated — the one method here is static.
+    // Never instantiated; the one method here is static.
     private function __construct() {}
 
     /**
@@ -42,7 +42,7 @@ final class Invocation
         }
 
         // option() answers null for a bare `--format`, which names no
-        // format at all, and the written value otherwise — including the
+        // format at all, and the written value otherwise, including the
         // empty string for `--format=`.
         $format = $arguments->option(self::FORMAT);
 

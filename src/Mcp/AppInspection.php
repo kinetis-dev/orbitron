@@ -174,8 +174,8 @@ final readonly class AppInspection
     }
 
     /**
-     * The bytes as valid UTF-8, each invalid sequence — a character the
-     * stderr cap cut through included — replaced by U+FFFD, without
+     * The bytes as valid UTF-8, each invalid sequence (a character the
+     * stderr cap cut through included) replaced by U+FFFD, without
      * requiring ext-mbstring.
      */
     private static function utf8(string $text): string

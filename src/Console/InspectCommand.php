@@ -12,7 +12,7 @@ use Kinetis\Orbitron\Documents;
 use Kinetis\Runtime\ProjectRoot;
 
 /**
- * `orbitron:inspect` — the physical project root and the installed
+ * `orbitron:inspect`: the physical project root and the installed
  * `kinetis/*` inventory as one JSON document on STDOUT, for an agent that
  * confirms which checkout it reads and that project's Kinetis versions
  * before reading a guide.

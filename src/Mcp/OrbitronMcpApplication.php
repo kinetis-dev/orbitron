@@ -123,7 +123,7 @@ final readonly class OrbitronMcpApplication implements McpApplication
         . 'The checkoutRoot orbitron_inspect reports must equal pwd -P in the checkout you are editing; on a '
         . 'mismatch, stop and launch the client from the intended checkout. '
         . 'Before changing application code, '
-        . 'read ' . self::DOCS_ENTRY_URI . ' and route the task through the pages it names — read them instead of '
+        . 'read ' . self::DOCS_ENTRY_URI . ' and route the task through the pages it names; read them instead of '
         . 'answering about Kinetis from memory. Read a page by calling ' . DocsApplication::READ_TOOL . ' with its '
         . 'URI from line 1 and continuing from the line it reports, only while the section you were routed to or a '
         . 'named unknown is unresolved. To locate a named unknown in a known page, call '
@@ -155,7 +155,7 @@ final readonly class OrbitronMcpApplication implements McpApplication
     /**
      * @param DocsApplication $docs the documentation server this one
      *        publishes and delegates to, constructed with the diagnostic
-     *        stream a failed fetch is reported on — never stdout.
+     *        stream a failed fetch is reported on, never stdout.
      * @param string|null $checkoutRoot the launcher's absolute host path
      *        for this checkout, or null when the client shares this
      *        process's filesystem view
@@ -261,7 +261,7 @@ final readonly class OrbitronMcpApplication implements McpApplication
                 . 'documentation page could describe a newer release and when an exact dependency\'s behavior is '
                 . 'what the task turns on. Reach for a kinetis/* package first; any other installed dependency is '
                 . 'readable the same way. Takes the package name, a path to any file under that package\'s '
-                . 'install root — a root-mapped class sitting beside composer.json included — and an optional '
+                . 'install root (a root-mapped class sitting beside composer.json included) and an optional '
                 . 'window. A hidden name and that package\'s own top-level vendor/ are not served, and this '
                 . 'project\'s own source is not readable through it. Reads nothing else and writes nothing.',
                 [
@@ -302,9 +302,9 @@ final readonly class OrbitronMcpApplication implements McpApplication
                 self::SEARCH_TOOL,
                 'Reports every line of one file of one installed package that contains a literal '
                 . 'string, as a JSON document: the line numbers and bounded matching excerpts, at the version this '
-                . 'project has installed. Use it when the file is known but the line is not — derive the file '
+                . 'project has installed. Use it when the file is known but the line is not: derive the file '
                 . 'from the class and that package\'s own composer.json autoload map, or search its README.md for '
-                . 'the option or term — then read a window around a line it reports with '
+                . 'the option or term, then read a window around a line it reports with '
                 . self::SOURCE_TOOL . '. Takes the same package name and path, the exact string to look for, and '
                 . 'an optional first line. The search is case-sensitive and literal, with no pattern, and it '
                 . 'returns at most ' . PackageSourceReader::MAX_MATCH_CONTENT_BYTES . ' UTF-8 bytes of each line, '
@@ -351,7 +351,7 @@ final readonly class OrbitronMcpApplication implements McpApplication
                 . 'line number and bounded matching excerpt, at the version this project has installed. Use it when the '
                 . 'package is known but the file is not, then read a window around a match with '
                 . self::SOURCE_TOOL . '. Takes the package name, the exact string to look for, and an optional '
-                . 'path naming any directory under that package\'s install root, "." — the root itself — by '
+                . 'path naming any directory under that package\'s install root, "." (the root itself) by '
                 . 'default. The search is case-sensitive and literal, with no pattern, and matches come in '
                 . 'bytewise path order, then line order. Files are admitted as '
                 . self::LIST_TOOL . ' admits them; a binary file and one larger than '
@@ -427,8 +427,8 @@ final readonly class OrbitronMcpApplication implements McpApplication
             ),
             self::tool(
                 self::APP_INSPECT_TOOL,
-                'Reports this application\'s discovered structure — its routes, commands, event listeners, '
-                . 'attribute-declared middleware and installed packages\' discovery sections — as the JSON '
+                'Reports this application\'s discovered structure (its routes, commands, event listeners, '
+                . 'attribute-declared middleware and installed packages\' discovery sections) as the JSON '
                 . 'document the framework\'s `kinetis app:inspect` prints, from the source as it is now. Runs '
                 . 'that command as a fresh PHP process in the project root whose environment is APP_ENV=development '
                 . 'alone, for at most '
@@ -438,8 +438,8 @@ final readonly class OrbitronMcpApplication implements McpApplication
                 . 'stderr.',
                 self::readOnly(),
             ),
-            // Published exactly as kinetis/mcp-docs authors them — name,
-            // description, schema and annotations — and every call to
+            // Published exactly as kinetis/mcp-docs authors them (name,
+            // description, schema and annotations), and every call to
             // either is handed back to that application below. Restating
             // any of it here would give a client two accounts of one tool.
             DocsApplication::readTool(),
@@ -449,7 +449,7 @@ final readonly class OrbitronMcpApplication implements McpApplication
 
     /**
      * Orbitron's context, then every documentation page, as the one list
-     * a client reads. The documentation entries are the catalogue's own —
+     * a client reads. The documentation entries are the catalogue's own,
      * listed here rather than restated, so a page added to
      * kinetis/mcp-docs appears without a change in this package.
      *
@@ -518,7 +518,7 @@ final readonly class OrbitronMcpApplication implements McpApplication
         }
 
         // Every other tool publishes a closed, empty schema, so an
-        // argument is a call the tool has no reading of — refused before
+        // argument is a call the tool has no reading of, refused before
         // anything runs rather than silently discarded.
         if (get_object_vars($arguments) !== []) {
             throw JsonRpcException::invalidParams("The \"{$name}\" tool takes no arguments.");
@@ -612,7 +612,7 @@ final readonly class OrbitronMcpApplication implements McpApplication
 
     /**
      * The listing call's arguments: the package name and the path, from
-     * the same helpers again, and nothing else — a listing has no
+     * the same helpers again, and nothing else; a listing has no
      * window, query, depth or filter to take.
      *
      * @return array{string, string}
@@ -657,7 +657,7 @@ final readonly class OrbitronMcpApplication implements McpApplication
      * value the published schema admits as soon as it carries a
      * multi-byte character. `/./us` counts code points without requiring
      * ext-mbstring, and returns false only for a subject that is not
-     * UTF-8 — which a decoded JSON string cannot be.
+     * UTF-8, which a decoded JSON string cannot be.
      *
      * @param array<string, mixed> $values
      */
@@ -716,7 +716,7 @@ final readonly class OrbitronMcpApplication implements McpApplication
      * The document either way, as its JSON text and as the body that text
      * encodes. A refusal or a failed write is a tool that ran and
      * concluded, so it is an MCP error result carrying the same document
-     * a success carries — never a transport error that would leave the
+     * a success carries, never a transport error that would leave the
      * codes unreadable.
      */
     private static function result(Document $document): ToolResult

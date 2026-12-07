@@ -130,7 +130,7 @@ final class ScaffoldCommandTest extends TestCase
     }
 
     /**
-     * A completed operation that refused is exit 3 — its own outcome, not
+     * A completed operation that refused is exit 3, its own outcome, not
      * the launcher's 1 and not a rejected invocation's 2.
      */
     public function test_a_refusal_writes_the_document_it_refused_with_and_exits_3(): void

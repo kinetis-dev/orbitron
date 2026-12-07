@@ -12,7 +12,7 @@ use Kinetis\Orbitron\Documents;
 use Kinetis\Runtime\ProjectRoot;
 
 /**
- * `orbitron:verify` — one deterministic JSON answer to one narrow
+ * `orbitron:verify`: one deterministic JSON answer to one narrow
  * question: is this project's Composer layout the one Orbitron supports?
  *
  * JSON is the only format, for the same reason as `orbitron:inspect`:
@@ -34,7 +34,7 @@ final readonly class VerifyCommand
     /**
      * $projectRootOverride is accepted as an optional constructor
      * parameter for the same testability reason as
-     * Kinetis\Runtime\ProjectRoot::detect() itself — verifying a fixture
+     * Kinetis\Runtime\ProjectRoot::detect() itself: verifying a fixture
      * layout instead of whatever root this process happens to run under.
      * It is a test seam, never a client-selected path: no argument of
      * this command reaches it.

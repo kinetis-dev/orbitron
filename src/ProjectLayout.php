@@ -15,7 +15,7 @@ use JsonException;
  * That is the layout the Kinetis skeleton has, and it is deliberately
  * narrower than anything the framework itself demands: a fixed pair of
  * namespaces is what lets a later scaffold place a class without
- * guessing. `Kinetis\Cache\NamespaceScanner` asks for far less — it
+ * guessing. `Kinetis\Cache\NamespaceScanner` asks for far less: it
  * walks every string prefix under `autoload.psr-4`, at any directory,
  * accepting array-valued mappings, and it never reads `autoload-dev` at
  * all. So a layout rejected here can still be an application whose
@@ -43,7 +43,7 @@ final readonly class ProjectLayout
     /**
      * The largest manifest that is read. One byte beyond it is requested
      * as well, and that byte alone is what tells an admitted file from an
-     * oversized one — the oversize case is never read whole.
+     * oversized one; the oversize case is never read whole.
      */
     public const int MAX_MANIFEST_BYTES = 1048576;
 
@@ -114,7 +114,7 @@ final readonly class ProjectLayout
 
     /**
      * The discovered namespaces, and only when the whole layout is the
-     * admitted one — a half-recognized project reports none, so no caller
+     * admitted one; a half-recognized project reports none, so no caller
      * can build on one namespace while the other is unknown.
      *
      * @return array{production: string, test: string}|null
@@ -191,7 +191,7 @@ final readonly class ProjectLayout
     /**
      * The single namespace prefix mapped to $path under $section's PSR-4
      * map, and the check code either way. Mappings to any other path are
-     * left alone, array-valued ones included — a project may declare
+     * left alone, array-valued ones included; a project may declare
      * whatever else it needs.
      *
      * @param array<array-key, mixed> $manifest

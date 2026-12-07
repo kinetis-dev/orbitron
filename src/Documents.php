@@ -38,7 +38,7 @@ final readonly class Documents
     ) {}
 
     /**
-     * The context document as Markdown — the one format it has. {@see
+     * The context document as Markdown, the one format it has. {@see
      * Context} renders the same array either way, so the JSON form the
      * CLI also offers cannot state anything different.
      */

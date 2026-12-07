@@ -14,8 +14,8 @@ use RuntimeException;
  * The retention rules every Orbitron document is built on. Every rule is
  * decided from records constructed here, so none of it depends on what
  * happens to be installed beside the suite; the last cases read a real
- * inventory — Composer's own process set, and a project's generated file
- * — which is what proves the two production readers build those records
+ * inventory (Composer's own process set, and a project's generated file)
+ * which is what proves the two production readers build those records
  * correctly.
  */
 final class InstalledPackagesTest extends TestCase
@@ -136,7 +136,7 @@ final class InstalledPackagesTest extends TestCase
     /**
      * Orbitron is the root package while this package is being developed,
      * and the version it reports is its own. Omitting the root from the
-     * records must not take that version with it — the two are separate
+     * records must not take that version with it; the two are separate
      * questions asked of the same record.
      */
     public function test_a_root_orbitron_names_its_own_version_while_staying_out_of_the_records(): void
@@ -197,7 +197,7 @@ final class InstalledPackagesTest extends TestCase
     /**
      * The one lookup that hands out an install path, and the exact set
      * of names it answers for: a real installed dependency of any
-     * vendor, and nothing else — not the root project, whatever vendor
+     * vendor, and nothing else: not the root project, whatever vendor
      * that project belongs to, not a name that is only replaced or
      * provided, not a metapackage, and not a name that was never
      * installed.
@@ -278,10 +278,10 @@ final class InstalledPackagesTest extends TestCase
      * read without Composer's process cache in the way.
      *
      * The shape here is the generated one, and every rule the records
-     * above establish is decided off it — the root names its own version
+     * above establish is decided off it: the root names its own version
      * while staying out of the records and out of the source lookup, a
-     * replaced-only entry carries neither field — which the entry shape
-     * admits, rather than refusing the read around it — and is dropped, a
+     * replaced-only entry carries neither field (which the entry shape
+     * admits, rather than refusing the read around it) and is dropped, a
      * non-`kinetis/*` package stays out of the records while keeping the
      * install root that makes its source readable, and a real
      * dependency's install root reaches the lookup the source reader
@@ -320,7 +320,7 @@ final class InstalledPackagesTest extends TestCase
      * The concrete defect this reader must not have: a metapackage is
      * installed, at a real version, but installs no files of its own and
      * so has no install path, which Composer reports as an explicit
-     * `null` `install_path` rather than a string — the one value
+     * `null` `install_path` rather than a string, the one value
      * `install_path` carries that `pretty_version` never does. A real
      * inventory carries one beside genuine Kinetis entries, and the read
      * must succeed rather than fail the whole snapshot over an entry
@@ -508,7 +508,7 @@ final class InstalledPackagesTest extends TestCase
      * The production path, against the installed set this suite runs
      * inside: Orbitron is the Composer root here, so this reads the root
      * rule off Composer's own metadata rather than off constructed
-     * records — the version is found and the root is not reported as a
+     * records: the version is found and the root is not reported as a
      * dependency, while the packages it really installed are.
      */
     public function test_reading_composers_installed_set_finds_the_installed_kinetis_packages(): void

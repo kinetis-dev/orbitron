@@ -118,7 +118,7 @@ final class InspectCommandTest extends TestCase
     /**
      * The detected root is lexical; the document reports the checkout it
      * physically names, so a root reached through a symlink segment is
-     * reported as its target — as the checkout identity too, since the
+     * reported as its target, as the checkout identity too, since the
      * command has no launcher to hand one over.
      *
      * @throws JsonException

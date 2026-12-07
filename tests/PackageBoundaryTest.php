@@ -26,9 +26,9 @@ use SplFileInfo;
  * calls reach past this package. `Composer\InstalledVersions::getInstalled()`
  * loads `vendor/composer/installed.php` itself. That file, the project's
  * own `composer.json`, and the admitted files beneath the install roots
- * Composer names — any file under the root of a real installed,
+ * Composer names (any file under the root of a real installed,
  * non-root package, short of a hidden name and that package's own
- * top-level `vendor/` — are the whole file-read set the documented
+ * top-level `vendor/`) are the whole file-read set the documented
  * boundary admits to.
  * `Kinetis\McpDocs\DocsApplication`, which the MCP server composes,
  * fetches a documentation page over HTTPS from its own fixed origin
@@ -79,7 +79,7 @@ final class PackageBoundaryTest extends TestCase
     }
 
     /**
-     * Registration is the console scan root and nothing else — no
+     * Registration is the console scan root and nothing else: no
      * bootstrap and no discovery plugin, so installing Orbitron adds
      * nothing to an application's runtime surface. The one binary is the
      * MCP server, which is launched by a client rather than registered
@@ -233,8 +233,8 @@ final class PackageBoundaryTest extends TestCase
     }
 
     /**
-     * Removal exists for one reason — undoing a scaffold that did not
-     * finish — so it lives with the create it undoes and nowhere else.
+     * Removal exists for one reason (undoing a scaffold that did not
+     * finish), so it lives with the create it undoes and nowhere else.
      */
     public function test_only_the_scaffold_writer_removes_a_file(): void
     {
@@ -318,10 +318,10 @@ final class PackageBoundaryTest extends TestCase
     /**
      * The exact set of types the production code imports.
      * `Kinetis\McpDocs\DocsApplication` is the one that reaches the
-     * network, composed whole rather than reimplemented — its fetcher,
+     * network, composed whole rather than reimplemented; its fetcher,
      * catalogue and page types are absent, because nothing here
-     * constructs or configures them. An application boot dependency — a
-     * container scope, a Config, a package bootstrap — would have to
+     * constructs or configures them. An application boot dependency (a
+     * container scope, a Config, a package bootstrap) would have to
      * appear here first, and so would anything from `kinetis/mcp`, whose
      * installation registers both.
      */

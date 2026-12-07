@@ -9,7 +9,7 @@ namespace Kinetis\Orbitron;
  * renders: the operation, its status, the stable codes for why, and the
  * project-relative files a failed rollback may have left behind.
  *
- * A code names an outcome only — never a file's contents, an exception
+ * A code names an outcome only, never a file's contents, an exception
  * message, or an absolute path. The two targets are not carried here
  * because they are fixed: {@see HealthScaffold::TARGETS} is the one
  * authority for them.
@@ -31,7 +31,7 @@ final readonly class ScaffoldOutcome
     ) {}
 
     /**
-     * Whether the preview is ready or the apply completed — the two
+     * Whether the preview is ready or the apply completed, the two
      * outcomes that are not a refusal or a failed write.
      */
     public function succeeded(): bool

@@ -30,11 +30,11 @@ documentation, so it builds against the packages and versions actually
 installed.
 
 Orbitron contains no model of its own and talks to none: you bring the
-agent. What it gives that agent is four documents — a portable Kinetis
+agent. What it gives that agent is four documents: a portable Kinetis
 context document, this project's installed `kinetis/*` package inventory
 as JSON, a deterministic verification of the Composer layout, and one
-health-endpoint scaffold you preview before you apply it — plus, over
-MCP, the Kinetis documentation, four tools that reach an installed
+health-endpoint scaffold you preview before you apply it. Over
+MCP it adds the Kinetis documentation, four tools that reach an installed
 package's own source, and the application's discovered structure from
 the framework's `app:inspect`. None of it is evidence that application code is
 correct; the project's own test suite and review are.
@@ -57,11 +57,11 @@ docker compose up --build -d
 reconnect your MCP-capable coding agent in that directory, approve the
 project-local `orbitron` server the first time your client asks, and the
 agent initializes on the earliest turn its `orbitron` tools and
-resources are listed — checking again each turn until they are —
+resources are listed (checking again each turn until they are),
 reporting readiness before it takes your first request:
 
 ```
-Orbitron ready — kinetis/framework <installed-version>, layout pass (App\, App\Tests\).
+Orbitron ready: kinetis/framework <installed-version>, layout pass (App\, App\Tests\).
 ```
 
 ## Add it to an existing project
@@ -71,7 +71,7 @@ composer require --dev kinetis/orbitron
 ```
 
 Then check in a launcher, the agent contract, and one MCP configuration
-file per client — the same wiring the skeleton ships. See [Equip an
+file per client, the same wiring the skeleton ships. See [Equip an
 existing
 project](https://kinetis.dev/docs/appendix-orbitron.html#equip-an-existing-project)
 for every file verbatim.
@@ -82,7 +82,7 @@ for every file verbatim.
 vendor/bin/kinetis orbitron:context   # what Orbitron is, links to the guides, installed kinetis/* versions
 vendor/bin/kinetis orbitron:inspect   # the project and checkout roots and installed kinetis/* inventory, as JSON
 vendor/bin/kinetis orbitron:verify    # whether this project's Composer layout is the one Orbitron supports
-vendor/bin/kinetis orbitron:scaffold  # a GET /health controller and test — preview, then --apply
+vendor/bin/kinetis orbitron:scaffold  # a GET /health controller and test: preview, then --apply
 ```
 
 Each writes one JSON or Markdown document to STDOUT. `orbitron:scaffold`
@@ -104,22 +104,22 @@ see [`orbitron:inspect`](https://kinetis.dev/docs/appendix-orbitron.html#orbitro
 |---|---|
 | `orbitron_inspect`, `orbitron_verify` | The two read-only documents above, as tool calls. |
 | `orbitron_scaffold_plan`, `orbitron_scaffold_apply` | The scaffold preview, and the one tool that writes. |
-| `orbitron_read_package_source`, `orbitron_search_package_source`, `orbitron_search_package_source_tree`, `orbitron_list_package_source` | A bounded window, a literal search of one file, a bounded literal search of a directory tree, and a directory listing of one real installed, non-root package's own source — any package this project installed, not only `kinetis/*`. |
-| `orbitron_app_inspect` | The application's discovered routes, commands, listeners, middleware and package discovery sections, as the JSON the project's own `vendor/bin/kinetis app:inspect` prints, from a fresh bounded process — see [`orbitron_app_inspect`](https://kinetis.dev/docs/appendix-orbitron.html#orbitron-app-inspect). |
-| `kinetis_read_doc`, `kinetis_search_doc`, `kinetis://docs/<page>` | The Kinetis documentation, as bounded windows, a literal search of one page, and whole pages — composed from [`kinetis/mcp-docs`](https://kinetis.dev/docs/mcp-docs.html), the one operation that reaches the network. |
+| `orbitron_read_package_source`, `orbitron_search_package_source`, `orbitron_search_package_source_tree`, `orbitron_list_package_source` | A bounded window, a literal search of one file, a bounded literal search of a directory tree, and a directory listing of one real installed, non-root package's own source: any package this project installed, not only `kinetis/*`. |
+| `orbitron_app_inspect` | The application's discovered routes, commands, listeners, middleware and package discovery sections, as the JSON the project's own `vendor/bin/kinetis app:inspect` prints, from a fresh bounded process; see [`orbitron_app_inspect`](https://kinetis.dev/docs/appendix-orbitron.html#orbitron-app-inspect). |
+| `kinetis_read_doc`, `kinetis_search_doc`, `kinetis://docs/<page>` | The Kinetis documentation, as bounded windows, a literal search of one page, and whole pages, composed from [`kinetis/mcp-docs`](https://kinetis.dev/docs/mcp-docs.html), the one operation that reaches the network. |
 | `kinetis://orbitron/context` | The `orbitron:context` document. |
 
 ## Documentation
 
-- [The Orbitron guide](https://kinetis.dev/docs/orbitron.html) — what
+- [The Orbitron guide](https://kinetis.dev/docs/orbitron.html): what
   Orbitron is, the skeleton's short path, and troubleshooting.
-- [Appendix: Orbitron](https://kinetis.dev/docs/appendix-orbitron.html) —
+- [Appendix: Orbitron](https://kinetis.dev/docs/appendix-orbitron.html):
   every command's schema and exit codes, the installed-source tools, the
   full MCP catalogue, project wiring, diagnostics and the trust
   boundary.
-- [Agent Workflow](https://kinetis.dev/docs/agent-workflow.html) — where
+- [Agent Workflow](https://kinetis.dev/docs/agent-workflow.html): where
   a task goes once Orbitron is ready.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

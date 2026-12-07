@@ -8,8 +8,8 @@ namespace Kinetis\Orbitron;
  * {@see ScaffoldWriter} over the local filesystem.
  *
  * `x+b` is the whole safety property of the create: the file is made by
- * this call or not at all, so an existing target — a regular file, a
- * directory, a symlink, or a symlink pointing at nothing — is never
+ * this call or not at all, so an existing target (a regular file, a
+ * directory, a symlink, or a symlink pointing at nothing) is never
  * opened and never overwritten.
  *
  * The failing calls are suppressed for the same reason the manifest read

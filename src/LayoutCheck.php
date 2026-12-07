@@ -9,7 +9,7 @@ namespace Kinetis\Orbitron;
  * under, what it concluded, and the stable machine code for why.
  *
  * The code is the contract a caller branches on. It names the outcome
- * only — never the file's contents, an exception message, or a path.
+ * only, never the file's contents, an exception message, or a path.
  */
 final readonly class LayoutCheck
 {

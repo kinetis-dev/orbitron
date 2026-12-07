@@ -22,7 +22,7 @@ use RuntimeException;
  * that proxy is the authority for the consumer root: it sets
  * `_composer_bin_dir` to `<project>/vendor/bin`, and the binary reads the
  * project two directories above it. That is the only way the root is ever
- * decided — no message can name one — so a probe that skipped the proxy
+ * decided (no message can name one), so a probe that skipped the proxy
  * would prove the detection a real install uses.
  */
 final class OrbitronMcpBinaryTest extends TestCase
@@ -118,7 +118,7 @@ final class OrbitronMcpBinaryTest extends TestCase
         self::assertSame(['target_exists'], $this->document($frames[6])['codes']);
 
         // The real files, in the real project, under the project's own
-        // namespaces — and importing nothing from Orbitron.
+        // namespaces, and importing nothing from Orbitron.
         foreach (HealthScaffold::TARGETS as $target) {
             self::assertFileExists($this->project->path($target));
             self::assertStringNotContainsString('Orbitron', $this->project->contents($target));
@@ -135,7 +135,7 @@ final class OrbitronMcpBinaryTest extends TestCase
      * that comes back is kinetis/framework's own manifest, at the very
      * version the inventory reports for it, and the frame names no path.
      *
-     * Nothing about this is a fixture — the install root comes from the
+     * Nothing about this is a fixture; the install root comes from the
      * Composer metadata of the vendor tree this suite runs against.
      *
      * @throws JsonException
@@ -286,7 +286,7 @@ final class OrbitronMcpBinaryTest extends TestCase
     /**
      * The skeleton launcher hands the checkout's host path to a server
      * whose filesystem cannot see it. The path comes back byte for byte
-     * as `checkoutRoot` — never resolved, never required to exist — while
+     * as `checkoutRoot` (never resolved, never required to exist) while
      * the inventory, the layout and the installed source are all read
      * from the real project, which `projectRoot` still names.
      *
@@ -404,7 +404,7 @@ final class OrbitronMcpBinaryTest extends TestCase
 
     /**
      * Whatever the binary does, stdout carries JSON-RPC frames and
-     * nothing else — a stray notice or warning there would corrupt the
+     * nothing else; a stray notice or warning there would corrupt the
      * framing for every message after it.
      */
     public function test_the_binary_writes_only_frames_to_stdout_and_ends_cleanly_at_eof(): void
@@ -506,8 +506,8 @@ final class OrbitronMcpBinaryTest extends TestCase
     }
 
     /**
-     * The catalogues this suite's own install resolves to — main, since
-     * the monorepo installs every Kinetis package as dev-main — written
+     * The catalogues this suite's own install resolves to (main, since
+     * the monorepo installs every Kinetis package as dev-main), written
      * into the project's documentation cache, where the binary must look.
      */
     private function seedDocsCache(): void
@@ -543,7 +543,7 @@ final class OrbitronMcpBinaryTest extends TestCase
      * The server reads the consumer project's own
      * `vendor/composer/installed.php`, so the fixture needs one. Every
      * name, version and install root below is copied from the vendor tree
-     * this suite runs against — with each root resolved to an absolute
+     * this suite runs against, with each root resolved to an absolute
      * path, because the generated file's own roots are written relative
      * to the directory it sits in.
      *

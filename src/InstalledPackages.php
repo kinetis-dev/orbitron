@@ -17,8 +17,8 @@ use RuntimeException;
  * This is the seam the suite constructs directly: passing a list of
  * PackageFact objects exercises the same filtering, ordering and
  * de-duplication production runs on, without touching Composer's
- * process-global installed state. Passing null — what the container's
- * autowiring does when it builds a command — reads that state instead;
+ * process-global installed state. Passing null (what the container's
+ * autowiring does when it builds a command) reads that state instead;
  * a command is one short-lived invocation, so the process cache behind
  * it cannot outlive the set it describes. {@see fromProject()} is the
  * third construction, for a server that does outlive it.
@@ -41,7 +41,7 @@ final readonly class InstalledPackages
     private array $roots;
 
     /**
-     * Where a real installed dependency lives and at what version — the
+     * Where a real installed dependency lives and at what version: the
      * one place an install path is retained for use rather than only as
      * a presence test, and the lookup {@see source()} answers from.
      *
@@ -51,7 +51,7 @@ final readonly class InstalledPackages
 
     /**
      * @param list<PackageFact>|null $facts the records to read, or null to
-     *        read Composer's own installed set — the production path.
+     *        read Composer's own installed set, the production path.
      */
     public function __construct(?array $facts = null)
     {
@@ -119,14 +119,14 @@ final readonly class InstalledPackages
      * `versions` map keyed by package name whose entries carry
      * `pretty_version` only when something is really installed under
      * that name, and `install_path` the same way except that a
-     * metapackage — installed, but with no files of its own — carries it
+     * metapackage (installed, but with no files of its own) carries it
      * as an explicit `null` rather than a string. Those are the fields
      * the constructor above already consumes; nothing else is
      * interpreted, and each one is required to be what Composer writes.
      *
      * @param string $projectRoot the detected consumer root, never a path a caller chose
      * @throws RuntimeException when no generated inventory is there, or it does not carry
-     *         that shape — a truthful failure, rather than an older set reported as current.
+     *         that shape: a truthful failure, rather than an older set reported as current.
      */
     public static function fromProject(string $projectRoot): self
     {
@@ -182,7 +182,7 @@ final readonly class InstalledPackages
      * Absent is the meaning Composer gives a name that is merely
      * replaced or provided, and the constructor drops such a name. A
      * field that is there but is not a string has no such meaning, so it
-     * fails here rather than being read as absent — which would report
+     * fails here rather than being read as absent, which would report
      * an installed package as one that is not on disk. `install_path`
      * alone carries one further, Composer-documented meaning for
      * present-and-null: a metapackage, which is installed but has no
@@ -223,7 +223,7 @@ final readonly class InstalledPackages
 
     /**
      * The version and install root of one real installed, non-root
-     * package, or null for every other name — including a name that is
+     * package, or null for every other name, including a name that is
      * only replaced or provided, a metapackage, and the root project
      * itself.
      *
@@ -275,7 +275,7 @@ final readonly class InstalledPackages
 
     /**
      * Orbitron's own version, which is the single authority every
-     * document reports — the detected package fact, never a constant
+     * document reports: the detected package fact, never a constant
      * maintained beside it. It answers from the retained set, so a
      * checkout of this package developing itself still names its
      * version.

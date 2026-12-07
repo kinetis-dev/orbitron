@@ -73,7 +73,7 @@ final class ScaffoldProject
     }
 
     /**
-     * Every path under the root, relative and sorted — what a test reads
+     * Every path under the root, relative and sorted: what a test reads
      * to prove that a preview changed nothing, or that a rollback put the
      * project back as it was.
      *

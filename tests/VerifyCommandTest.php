@@ -112,7 +112,7 @@ final class VerifyCommandTest extends TestCase
     }
 
     /**
-     * A completed verification that found errors is exit 3 — its own
+     * A completed verification that found errors is exit 3, its own
      * outcome, not the launcher's 1 and not a rejected invocation's 2.
      */
     public function test_a_manifest_it_cannot_use_exits_3_with_the_dependent_checks_skipped(): void

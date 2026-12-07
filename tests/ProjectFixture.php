@@ -7,7 +7,7 @@ namespace Kinetis\Orbitron\Tests;
 use RuntimeException;
 
 /**
- * A throwaway project root with — or deliberately without — a
+ * A throwaway project root with (or deliberately without) a
  * `composer.json`, so a layout read runs against a real directory
  * instead of a mocked filesystem.
  */

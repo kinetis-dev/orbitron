@@ -10,7 +10,7 @@ namespace Kinetis\Orbitron;
  * flush it, close it, and remove one it created.
  *
  * It exists so the suite can drive the outcomes a real filesystem will
- * not produce on demand — a short write, a write that makes no progress,
+ * not produce on demand: a short write, a write that makes no progress,
  * a flush or close that fails, a second file that cannot be created, a
  * rollback that cannot remove what it wrote. {@see FileScaffoldWriter}
  * is the implementation every command uses.

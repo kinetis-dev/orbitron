@@ -79,7 +79,7 @@ final class ContextTest extends TestCase
             $limits,
         );
         // Verification is bounded in what it claims, not only in what it
-        // reads — including the claim a narrower check invites, that a
+        // reads, including the claim a narrower check invites, that a
         // rejected layout is a broken application.
         self::assertStringContainsString('not route uniqueness', $limits);
         self::assertStringContainsString(

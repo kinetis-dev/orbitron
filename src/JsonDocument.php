@@ -15,7 +15,7 @@ use JsonException;
  */
 final class JsonDocument
 {
-    // Never instantiated — the one method here is static.
+    // Never instantiated; the one method here is static.
     private function __construct() {}
 
     /**

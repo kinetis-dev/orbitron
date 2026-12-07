@@ -69,7 +69,7 @@ final class ProjectLayoutTest extends TestCase
 
     /**
      * A project declares whatever else it needs. Only the two fixed paths
-     * are read, and an unrelated mapping — array-valued included — is
+     * are read, and an unrelated mapping, array-valued included, is
      * left alone.
      */
     public function test_unrelated_additional_mappings_do_not_disturb_the_two_fixed_paths(): void

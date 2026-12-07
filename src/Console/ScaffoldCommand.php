@@ -13,7 +13,7 @@ use Kinetis\Orbitron\ScaffoldMode;
 use Kinetis\Runtime\ProjectRoot;
 
 /**
- * `orbitron:scaffold` — the health-endpoint scaffold as one deterministic
+ * `orbitron:scaffold`: the health-endpoint scaffold as one deterministic
  * JSON document.
  *
  * Without `--apply` it is a preview: every precondition is recomputed and
@@ -70,7 +70,7 @@ final readonly class ScaffoldCommand
         }
 
         // dirname(__DIR__): the same non-proxied fallback branch
-        // `orbitron:verify` relies on — see VerifyCommand::run().
+        // `orbitron:verify` relies on; see VerifyCommand::run().
         $document = $this->documents->scaffold(
             $this->projectRootOverride ?? ProjectRoot::detect(dirname(__DIR__)),
             $apply ? ScaffoldMode::Apply : ScaffoldMode::Preview,

@@ -12,7 +12,7 @@ namespace Kinetis\Orbitron;
  * Both the version and the install path are nullable because
  * `Composer\InstalledVersions::getInstalledPackages()` also lists every
  * name an installed package *replaces* or *provides*, and reports null
- * for both on those — nothing is on disk under such a name.
+ * for both on those: nothing is on disk under such a name.
  * InstalledPackages reads that distinction to tell a real installation
  * from a claimed one.
  *

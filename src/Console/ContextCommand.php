@@ -12,7 +12,7 @@ use Kinetis\Orbitron\Documents;
 use Kinetis\Orbitron\JsonDocument;
 
 /**
- * `orbitron:context` — the Orbitron context document, rendered whole to
+ * `orbitron:context`: the Orbitron context document, rendered whole to
  * STDOUT in one write.
  *
  * An adapter over {@see Documents} holding no document policy of its own,

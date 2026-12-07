@@ -22,7 +22,7 @@ use RuntimeException;
  * filesystem.
  *
  * The package under test here is a fixture named like an installed one,
- * so what is proved is the reader's own rules — not whatever happens to
+ * so what is proved is the reader's own rules, not whatever happens to
  * be installed beside the suite.
  */
 final class PackageSourceReaderTest extends TestCase
@@ -98,7 +98,7 @@ final class PackageSourceReaderTest extends TestCase
     /**
      * The last window stops at the last line however many were asked
      * for, says there is no more, and keeps a missing final newline
-     * missing — a file whose end was invented would read as a different
+     * missing; a file whose end was invented would read as a different
      * file.
      */
     public function test_a_final_window_stops_at_the_last_line_and_keeps_a_missing_final_newline(): void
@@ -170,7 +170,7 @@ final class PackageSourceReaderTest extends TestCase
     /**
      * The gap a fixed location list left. `symfony/http-client` maps its
      * namespace to `""`, so the installed production class the evidence
-     * is in sits at the package root — the exact shape that was
+     * is in sits at the package root, the exact shape that was
      * unreadable. A window and a search both reach it now.
      */
     public function test_a_root_mapped_production_class_is_read_and_searched(): void
@@ -217,7 +217,7 @@ final class PackageSourceReaderTest extends TestCase
     /**
      * The vendor a package belongs to is not what admits it, and it
      * decides nothing else either. An exact installed dependency
-     * outside `kinetis/` — the source a Kinetis behavior can turn on —
+     * outside `kinetis/` (the source a Kinetis behavior can turn on)
      * is read under the same install root, refused outside it, and
      * reported in the same shape.
      */
@@ -770,7 +770,7 @@ final class PackageSourceReaderTest extends TestCase
 
     /**
      * The search reaches a file through the same admission, confinement
-     * and bounds the window does, so every refusal is the read's own —
+     * and bounds the window does, so every refusal is the read's own:
      * the code alone, with no path, root or content behind it.
      *
      * @throws JsonException
@@ -815,7 +815,7 @@ final class PackageSourceReaderTest extends TestCase
     /**
      * The listing is the directory as it is: its direct children only,
      * each with the kind that decides the caller's next call, in one
-     * order — bytewise by name, which is neither the filesystem's own
+     * order: bytewise by name, which is neither the filesystem's own
      * nor a locale's.
      *
      * @throws JsonException
@@ -882,8 +882,8 @@ final class PackageSourceReaderTest extends TestCase
     }
 
     /**
-     * An empty directory is an answer — the directory has nothing in it
-     * — not a refusal that leaves a caller guessing which it was.
+     * An empty directory is an answer (the directory has nothing in it),
+     * not a refusal that leaves a caller guessing which it was.
      */
     public function test_an_empty_directory_is_a_successful_empty_listing(): void
     {
@@ -920,7 +920,7 @@ final class PackageSourceReaderTest extends TestCase
     /**
      * A listing names a directory under the package root, or the root
      * itself with the one literal `.`. Everything else the read syntax
-     * refuses a listing refuses too — `.` included the moment it is a
+     * refuses a listing refuses too, `.` included the moment it is a
      * segment rather than the whole path.
      *
      * @return iterable<string, array{string}>
@@ -1080,7 +1080,7 @@ final class PackageSourceReaderTest extends TestCase
     /**
      * A child whose name is not UTF-8 cannot be reported as JSON, and a
      * listing silently missing one entry is not the directory it claims
-     * to be — so the whole call refuses, with the code an unreadable
+     * to be, so the whole call refuses, with the code an unreadable
      * directory returns.
      */
     public function test_a_child_name_that_is_not_utf8_refuses_the_listing(): void
@@ -1445,7 +1445,7 @@ final class PackageSourceReaderTest extends TestCase
 
     /**
      * The cap is fifty matches, and the fifty-first is what establishes
-     * `hasMore` — across files as well as within one. There is no
+     * `hasMore`, across files as well as within one. There is no
      * cursor: `hasMore` asks for a narrower query or path.
      */
     public function test_matches_past_the_cap_set_has_more_without_being_reported(): void
@@ -1542,7 +1542,7 @@ final class PackageSourceReaderTest extends TestCase
 
     /**
      * A symlink at $relative pointing at $target, both inside the
-     * package — the case a lexical check alone would let through.
+     * package: the case a lexical check alone would let through.
      */
     private function link(string $relative, string $target): void
     {

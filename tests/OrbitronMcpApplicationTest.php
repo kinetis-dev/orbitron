@@ -74,7 +74,7 @@ final class OrbitronMcpApplicationTest extends TestCase
     /** @var list<array{string, string}> the method and URL of every request it made */
     private array $requests = [];
 
-    /** @var resource the stream the composed server reports a failed fetch on — the binary's stderr */
+    /** @var resource the stream the composed server reports a failed fetch on, the binary's stderr */
     private $diagnostics;
 
     /** The install root the one fixture package is read from; a test points it somewhere else. */
@@ -189,7 +189,7 @@ final class OrbitronMcpApplicationTest extends TestCase
     /**
      * The window tool publishes the whole closed schema a client
      * validates against, and the adapter enforces the same bounds
-     * itself — the tests below prove it does not rely on the client
+     * itself; the tests below prove it does not rely on the client
      * having done so.
      */
     public function test_the_source_tool_publishes_a_closed_schema_with_its_bounds(): void
@@ -215,7 +215,7 @@ final class OrbitronMcpApplicationTest extends TestCase
 
     /**
      * The search tool publishes its own closed schema: the same package
-     * and path the window tool takes, the query, and the first line —
+     * and path the window tool takes, the query, and the first line,
      * and no result count, pattern or case member to widen it.
      */
     public function test_the_search_tool_publishes_a_closed_schema_with_its_bounds(): void
@@ -258,7 +258,7 @@ final class OrbitronMcpApplicationTest extends TestCase
 
     /**
      * The tree search publishes the package, the query and an optional
-     * directory defaulting to the package root — and no first line,
+     * directory defaulting to the package root, and no first line,
      * cursor, pattern or result count, because `hasMore` is answered by
      * narrowing rather than by paging.
      */
@@ -359,7 +359,7 @@ final class OrbitronMcpApplicationTest extends TestCase
     }
 
     /**
-     * Every reading tool says so, and the one that writes says that —
+     * Every reading tool says so, and the one that writes says that,
      * without claiming an idempotence a second apply does not have.
      */
     public function test_the_annotations_name_exactly_one_mutating_tool(): void
@@ -462,7 +462,7 @@ final class OrbitronMcpApplicationTest extends TestCase
     /**
      * The entry point the server instructions name, read end to end: the
      * page comes back under its own URI, and the one request made is a
-     * GET of the URL the catalogue derives — no origin, ref or path from
+     * GET of the URL the catalogue derives, with no origin, ref or path from
      * the message.
      */
     public function test_a_documentation_read_is_delegated_and_returns_the_fetched_page(): void
@@ -540,7 +540,7 @@ final class OrbitronMcpApplicationTest extends TestCase
     /**
      * A failed fetch with nothing cached names the URL and the status to
      * the client, and reports the same on the server's own diagnostic
-     * stream — the one the binary points at stderr.
+     * stream, the one the binary points at stderr.
      */
     public function test_a_failed_documentation_fetch_names_its_reason_on_the_wire_and_the_stream(): void
     {
@@ -565,9 +565,9 @@ final class OrbitronMcpApplicationTest extends TestCase
 
     /**
      * The documentation window and search reach the wire exactly as
-     * kinetis/mcp-docs authors them. Nothing about either tool — its
+     * kinetis/mcp-docs authors them. Nothing about either tool (its
      * name, what it tells a model, or the schema a client validates
-     * against — is restated in this package, so a client cannot be given
+     * against) is restated in this package, so a client cannot be given
      * two accounts of one tool.
      */
     public function test_the_documentation_tools_are_published_as_the_documentation_server_authors_them(): void
@@ -768,7 +768,7 @@ final class OrbitronMcpApplicationTest extends TestCase
      * knows it; then the generated inventory is replaced, exactly as a
      * completed `composer require` replaces it, and the very next calls on
      * that same object report it and read its admitted source. A second
-     * application would assert nothing here — a new object reads a new
+     * application would assert nothing here; a new object reads a new
      * inventory whether or not the old one held onto its own.
      *
      * @throws JsonException
@@ -814,7 +814,7 @@ final class OrbitronMcpApplicationTest extends TestCase
 
     /**
      * A verification that found errors is a tool that ran and concluded,
-     * so the document still comes back — carried by an MCP error result
+     * so the document still comes back, carried by an MCP error result
      * rather than a transport error that would leave the codes unreadable.
      */
     public function test_a_failed_verification_is_an_error_result_still_carrying_the_document(): void
@@ -888,7 +888,7 @@ final class OrbitronMcpApplicationTest extends TestCase
 
     /**
      * Every tool publishes a closed, empty schema, so an argument is a
-     * call the tool has no reading of — and no message can widen the read
+     * call the tool has no reading of, and no message can widen the read
      * or write set by naming a path, a source body or a URL.
      */
     public function test_any_argument_at_all_is_refused_before_the_tool_runs(): void
@@ -1087,7 +1087,7 @@ final class OrbitronMcpApplicationTest extends TestCase
 
     /**
      * A refusal is a tool that ran and concluded, so it comes back as an
-     * MCP error result carrying the code — readable by the model, and
+     * MCP error result carrying the code, readable by the model, and
      * naming nothing about the filesystem.
      */
     public function test_a_refused_source_read_is_an_error_result_carrying_only_the_code(): void
@@ -1167,7 +1167,7 @@ final class OrbitronMcpApplicationTest extends TestCase
 
     /**
      * A path of exactly the published maximum reaches the reader, which
-     * then reports it missing — the adapter counts the characters JSON
+     * then reports it missing; the adapter counts the characters JSON
      * Schema counts, not the bytes they happen to occupy.
      *
      * @throws JsonException
@@ -1468,7 +1468,7 @@ final class OrbitronMcpApplicationTest extends TestCase
     /**
      * The listing schema is enforced here as fully as the other three, so
      * a client that ignored it still cannot reach the reader with a
-     * member the published schema has no reading of — least of all one
+     * member the published schema has no reading of, least of all one
      * that would widen a directory into a tree.
      */
     #[DataProvider('invalidListArgumentsProvider')]
@@ -1789,7 +1789,7 @@ final class OrbitronMcpApplicationTest extends TestCase
 
     /**
      * The document one frame's tool result carries, after asserting that
-     * `structuredContent` is that same document — so every call asserted
+     * `structuredContent` is that same document, so every call asserted
      * through here proves the parity.
      *
      * @param array<string, mixed> $frame

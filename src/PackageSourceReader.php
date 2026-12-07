@@ -17,8 +17,8 @@ namespace Kinetis\Orbitron;
  * every call. That authority is why the set is not narrowed to
  * `kinetis/*`: an exact installed dependency governs the behavior
  * Kinetis builds on, and its own source is the only proof of it. The
- * application's own checkout is not in the set — the Composer root is
- * excluded upstream — so this remains bounded evidence of what is
+ * application's own checkout is not in the set (the Composer root is
+ * excluded upstream), so this remains bounded evidence of what is
  * installed, not a file browser.
  *
  * Nothing here is chosen by a caller except the package name, the
@@ -29,10 +29,10 @@ namespace Kinetis\Orbitron;
  * resolved target must satisfy that same syntax and still lie under
  * that same root. A symlink is therefore resolved and then re-admitted,
  * so one pointing out of the package, or at a name this tool does not
- * serve, is refused rather than followed — and a listing and a tree
+ * serve, is refused rather than followed, and a listing and a tree
  * search re-admit each child the same way, so they reach only what a
  * read of that name could reach. A refusal names a fixed code and
- * nothing else — no resolved path, no exception text, no content.
+ * nothing else: no resolved path, no exception text, no content.
  *
  * Every bound is enforced by construction: a read is one stream read of
  * the admitted size plus one byte, and that byte alone tells an admitted
@@ -135,7 +135,7 @@ final readonly class PackageSourceReader
      * successful search with an empty list, not a refusal.
      *
      * The scan is literal and case-sensitive, and each line is compared
-     * as it is reported — without its terminator — so a query carrying
+     * as it is reported (without its terminator), so a query carrying
      * a line ending matches nothing rather than the end of a line.
      * A reported line longer than {@see MAX_MATCH_CONTENT_BYTES} is a
      * bounded UTF-8 excerpt containing its first match and carries
@@ -329,8 +329,8 @@ final readonly class PackageSourceReader
     }
 
     /**
-     * The direct children of one admitted directory — the name and the
-     * kind of each, in bytewise name order — or the refusal.
+     * The direct children of one admitted directory (the name and the
+     * kind of each, in bytewise name order) or the refusal.
      *
      * This is where a file is found when the package is known and the
      * path is not; it is not a search. It descends into
@@ -406,7 +406,7 @@ final readonly class PackageSourceReader
      * the refusal that stopped the call before it became one.
      *
      * A window and a search are admitted, confined, bounded and validated
-     * identically — there is one path to a file, not one per tool — and
+     * identically (there is one path to a file, not one per tool), and
      * everything a listing shares with them lives in {@see resolve()}.
      *
      * @return array{string, list<string>}|Document
@@ -513,7 +513,7 @@ final readonly class PackageSourceReader
      * and differ only in what they do with the target. Admitting the path
      * the caller wrote only bounds where the request pointed: a symlink
      * moves where it landed, so the resolved target is admitted again
-     * and must still lie under the same install root — `src/Link.php`
+     * and must still lie under the same install root: `src/Link.php`
      * reaching `.env`, the package's own vendor tree or anything outside
      * the package is a read of something this tool does not serve,
      * however admitted its own name was.
@@ -621,7 +621,7 @@ final readonly class PackageSourceReader
     /**
      * Every file under one resolved directory that a tree search reads,
      * as the path it is reported by and the resolved target it is
-     * measured and opened by, in bytewise reported-path order — or the
+     * measured and opened by, in bytewise reported-path order, or the
      * refusal that stopped the walk.
      *
      * Each level is admitted through {@see children()}, so the walk
@@ -729,7 +729,7 @@ final readonly class PackageSourceReader
      *
      * The link is resolved rather than asked about: a link and a file
      * are the same thing to the tools that would read what is listed, so
-     * what matters is where the child lands and what is there — not how
+     * what matters is where the child lands and what is there, not how
      * it got there. The name is nonetheless decided on its own, because
      * a listing that named a hidden link to an ordinary file would offer
      * a name {@see read()} refuses.
@@ -772,9 +772,9 @@ final readonly class PackageSourceReader
      * through here.
      *
      * The install root is the boundary because an installed package puts
-     * its production source where its own autoload map says — at the
+     * its production source where its own autoload map says (at the
      * package root for a root-mapped namespace, under `lib`, beside
-     * generated and classmap files — so a fixed list of directories
+     * generated and classmap files), so a fixed list of directories
      * would refuse the package's real evidence while proving nothing.
      * What is refused is what is not that package's own readable
      * content: an empty segment, which covers the empty path as well as

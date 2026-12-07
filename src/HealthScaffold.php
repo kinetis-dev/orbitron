@@ -47,7 +47,7 @@ final readonly class HealthScaffold
 
     /**
      * Every filesystem refusal code, in the one order they are reported
-     * in — the order the document carries, not the order the checks
+     * in: the order the document carries, not the order the checks
      * happened to run in.
      *
      * @var list<string>
@@ -226,7 +226,7 @@ final readonly class HealthScaffold
     /**
      * Every precondition, read at the moment of the call: the admitted
      * layout, the physical project root, the four fixed directories, and
-     * both targets. Exactly one half of the pair is non-empty — the
+     * both targets. Exactly one half of the pair is non-empty: the
      * refusal codes, or the files to create.
      *
      * @return array{list<string>, list<array{absolute: string, relative: string, contents: string}>}
@@ -246,7 +246,7 @@ final readonly class HealthScaffold
 
         // The manifest was read out of this root a moment ago, so a root
         // that no longer resolves is one that went away underneath that
-        // read — and the four directories went with it.
+        // read, and the four directories went with it.
         if ($root === false) {
             return [['directory_missing'], []];
         }
@@ -266,7 +266,7 @@ final readonly class HealthScaffold
             $path = self::physical($prefix, $target);
 
             // is_link() as well as file_exists(), which follows a symlink
-            // and therefore answers false for one pointing at nothing —
+            // and therefore answers false for one pointing at nothing:
             // a path that is still occupied, and still a collision.
             if (file_exists($path) || is_link($path)) {
                 $found['target_exists'] = true;
