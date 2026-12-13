@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1ebe3915af67233d83082c98daaa01d1",
+    "content-hash": "4b6552f8bf0adc38494245fd2dbb1b50",
     "packages": [
         {
             "name": "graham-campbell/result-type",
@@ -75,13 +75,14 @@
             "dist": {
                 "type": "path",
                 "url": "../framework",
-                "reference": "ee75e8417e43dfbbacbbe9f53982495ac3b25aec"
+                "reference": "70c36f934a57822db43b69c4f1ded65b2bfbfec9"
             },
             "require": {
                 "ext-fileinfo": "*",
+                "ext-mbstring": "*",
                 "nyholm/psr7": "^1.8.3",
                 "nyholm/psr7-server": "^1.1.0",
-                "php": ">=8.4 <8.6",
+                "php": ">=8.5 <8.7",
                 "psr/container": "^2.0.2",
                 "psr/event-dispatcher": "^1.0.0",
                 "psr/http-message": "^2.0",
@@ -99,7 +100,7 @@
                 "vimeo/psalm": "^7.38.0"
             },
             "suggest": {
-                "ext-event": "An OS-native Revolt event-loop backend (epoll), removing select()'s 1024 fd-number ceiling. Needed under the amphp runtime, whose loop watches every client connection, and when the loop watches real sockets (native Postgres driver, Redis, HTTP client) in a FrankenPHP worker process; a MySQL-only FrankenPHP deployment does not need it. ext-uv/ext-ev work equally."
+                "ext-event": "An OS-native Revolt event-loop backend (epoll). Required on PHP 8.5 to lift select()'s 1024 fd-number ceiling under the amphp runtime, whose loop watches every client connection, and when the loop watches real sockets (native Postgres driver, Redis, HTTP client) in a FrankenPHP worker process; a MySQL-only FrankenPHP deployment does not need it. On PHP 8.6, Revolt's built-in polling driver lifts the ceiling without an extension. ext-uv/ext-ev work equally."
             },
             "bin": [
                 "bin/kinetis"
@@ -140,12 +141,12 @@
             "dist": {
                 "type": "path",
                 "url": "../mcp-docs",
-                "reference": "268eaf31fb5208ee4b2ff2fa6626e33d9e5bec96"
+                "reference": "334970869e0028dc5016bfc8d50543c01b90db34"
             },
             "require": {
                 "composer-runtime-api": "^2.0",
                 "kinetis/mcp-protocol": "dev-main",
-                "php": ">=8.4 <8.6",
+                "php": ">=8.5 <8.7",
                 "symfony/http-client": "^8.2.1",
                 "symfony/http-client-contracts": "^3.8.1"
             },
@@ -188,10 +189,10 @@
             "dist": {
                 "type": "path",
                 "url": "../mcp-protocol",
-                "reference": "ef10f90bb25508e91d964699fd52472a1168bf8c"
+                "reference": "798e0f0d53661a3a1c240642af40ac0f3b0710b5"
             },
             "require": {
-                "php": ">=8.4 <8.6"
+                "php": ">=8.5 <8.7"
             },
             "require-dev": {
                 "infection/infection": "^0.35.15",
@@ -8333,7 +8334,7 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=8.4 <8.6",
+        "php": ">=8.5 <8.7",
         "composer-runtime-api": "^2.0"
     },
     "platform-dev": {},
